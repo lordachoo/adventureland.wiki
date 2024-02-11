@@ -1,4 +1,4 @@
-# Priest Example Script Description
+# Priest Example Code Description
 
 - Has `attack_mode` default crap, `move_mode`, `curseMode` and `partyHealMode`
    - Move mode will force bot to be stationary so they don't go wandering off

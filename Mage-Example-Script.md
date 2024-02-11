@@ -3,6 +3,7 @@
 - Has `attack_mode` default crap + `move_mode`, `debug` mode 
    - Move mode will force bot to be stationary so they don't go wandering off
    - `debug` toggles `console.log` messages
+- Basic potion function `use_potions()` - set `potionHealAmount` and `potionManaAmount` so extra potion capacity isn't wasted.
 - Basic functionality, looks for targets - checks if it can cast `burst` - casts it if it can.
 - Has the party code for LordAchoo, LordAsneeze, LordApriest to always create/maintain group
 - Has the UI Trackers on for DPS, Gold/H, EXP/s Etc
@@ -13,9 +14,18 @@
 var attack_mode=true
 var move_mode=false
 
+async function use_potions() {
+	var potionHealAmount=200
+	var potionManaAmount=300
+if (character.hp < character.max_hp - potionHealAmount || character.mp < character.max_mp - potionManaAmount) {
+				set_message("Using Potion");
+                use_hp_or_mp();
+            }   
+}
+
 setInterval(function(){
 
-	use_hp_or_mp();
+	use_potions();
 	loot();
 
 	if(!attack_mode || character.rip || is_moving(character)) return;

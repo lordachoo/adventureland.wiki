@@ -2,12 +2,6 @@ Welcome to the adventureland wiki!
 
 Just using this as my personal script/snippet/space
 
-##### Table of Contents  
-
-- [Scripts (Snippets)](#scripts)
-- [Scripts (Specific Tasks, Bots, Etc)](#buyupgrade-item-in-mainmap)
-- [Scripts UI Elements](#scripts-ui-elements)
-
 # Scripts (Snippets)
 
 ## Trading/Moving Items

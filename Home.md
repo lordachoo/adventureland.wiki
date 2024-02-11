@@ -581,6 +581,7 @@ function on_party_invite(name) {
    - `curseMode` enables cursing or not to consume mana - May need to turn this off if group is taking more damage than we can heal and we need more mana
    - `partyHealMode` enables partyheal spell casting on or off
    - `debug` toggles `console.log` messages
+- Basic potion function `use_potions()` - set `potionHealAmount` and `potionManaAmount` so extra potion capacity isn't wasted.
 - Basic functionality: set `healAmount` for how much hp a (partied) character should be missing before bothering to heal them - Every tick the priest will search party members for heal targets and `heal`
 - The `curseMode, `partyHealMode` functions can be toggled to fit the encounters needs.
 - Has the party code for LordAchoo, LordAsneeze, LordApriest to always create/maintain group

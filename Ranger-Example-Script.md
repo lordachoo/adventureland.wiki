@@ -4,6 +4,7 @@
    - Move mode will force bot to be stationary so they don't go wandering off
    - `attack_spell` lets you change the rangers default spell/action - `supershot`, `huntersmark`, etc
    - `debug` toggles `console.log` messages
+- Basic potion function `use_potions()` - set `potionHealAmount` and `potionManaAmount` so extra potion capacity isn't wasted.
 - Basic functionality: Finds targets. Attacks targets. Cast `attack_spell` on targets. That's it. 
    - TODO: Poison arrow, check to make sure it has reagant item, etc
 - Has the party code for LordAchoo, LordAsneeze, LordApriest to always create/maintain group
@@ -16,9 +17,18 @@ var move_mode=false
 var attack_spell="supershot"
 var huntersMarkMode=true
 
+async function use_potions() {
+	var potionHealAmount=200
+	var potionManaAmount=300
+if (character.hp < character.max_hp - potionHealAmount || character.mp < character.max_mp - potionManaAmount) {
+				set_message("Using Potion");
+                use_hp_or_mp();
+            }   
+}
+
 setInterval(function(){
 
-	use_hp_or_mp();
+	use_potions();
 	loot();
 
 	if(!attack_mode || character.rip || is_moving(character)) return;

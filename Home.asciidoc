@@ -18,6 +18,10 @@ Nothin Yet
 
 ## Mage
 
+- Has `attack_mode` default crap + `move_mode`
+   - Move mode will force bot to be stationary so they don't go wandering off
+- Basic functionality, looks for targets - checks if it can cast `burst` - casts it if it can.
+- Has the party code for LordAchoo, LordAsneeze, LordApriest to always create/maintain group
 - Has the UI Trackers on for DPS, Gold/H, EXP/s Etc
 
 ```

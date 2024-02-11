@@ -40,6 +40,14 @@ compound(inventory_index1, index2, index3, scroll_index, offering_index=null)
 compound(2, 3, 4, 5) // these are inventory.id (starts with 0) - last one is the "compound scroll" 
 ```
 
+## Potion Stuff
+
+```
+if (character.hp < character.max_hp - 200 || character.mp < character.max_mp - 300) {
+                use_hp_or_mp();
+            }   
+```
+
 ## Server Actions
 
 ### Change Servers

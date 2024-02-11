@@ -18,11 +18,15 @@ Nothin Yet
 
 ## Mage
 
-[https://github.com/lordachoo/adventureland/wiki/Mage-Example-Script](Mage Example Script)
+[Mage Example Script](https://github.com/lordachoo/adventureland/wiki/Mage-Example-Script)
 
 ## Priest
 
-[https://github.com/lordachoo/adventureland/wiki/Priest-Example-Script](Priest Example Script)
+[Priest Example Script](https://github.com/lordachoo/adventureland/wiki/Priest-Example-Script)
+
+## Ranger
+
+[Ranger Example Script](https://github.com/lordachoo/adventureland/wiki/Ranger-Example-Script)
 
 ## Scripts UI Elements
 

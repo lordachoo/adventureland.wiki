@@ -4,9 +4,9 @@ Just using this as my personal script/snippet/space
 
 ##### Table of Contents  
 
-- [Scripts](#scripts)  
+- [Scripts (Snippets)](#scripts)  
 
-# Scripts
+# Scripts (Snippets)
 
 ## Push Items (by id)
 

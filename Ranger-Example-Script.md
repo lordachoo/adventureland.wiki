@@ -8,7 +8,7 @@
    - TODO: Poison arrow, check to make sure it has reagant item, etc
 - Has the party code for LordAchoo, LordAsneeze, LordApriest to always create/maintain group
 
-## Script
+## Code
 
 ```javascript
 var attack_mode=true

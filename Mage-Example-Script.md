@@ -1,4 +1,4 @@
-# Mage Example Script
+# Mage Example Code Description
 
 - Has `attack_mode` default crap + `move_mode`, `debug` mode 
    - Move mode will force bot to be stationary so they don't go wandering off

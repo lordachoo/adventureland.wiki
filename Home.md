@@ -739,8 +739,8 @@ function on_party_invite(name) {
    - Move mode will force bot to be stationary so they don't go wandering off
    - `attack_spell` lets you change the rangers default spell/action - `supershot`, `huntersmark`, etc
    - `debug` toggles `console.log` messages
-- Basic functionality: set `healAmount` for how much hp a (partied) character should be missing before bothering to heal them - Every tick the priest will search party members for heal targets and `heal`
-- The `curseMode, `partyHealMode` functions can be toggled to fit the encounters needs.
+- Basic functionality: Finds targets. Attacks targets. Cast `attack_spell` on targets. That's it. 
+   - TODO: Poison arrow, check to make sure it has reagant item, etc
 - Has the party code for LordAchoo, LordAsneeze, LordApriest to always create/maintain group
 
 ```

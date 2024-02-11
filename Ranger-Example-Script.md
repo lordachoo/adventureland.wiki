@@ -10,7 +10,7 @@
 
 ## Script
 
-```
+```javascript
 var attack_mode=true
 var move_mode=false
 var attack_spell="supershot"

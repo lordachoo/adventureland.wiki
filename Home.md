@@ -736,7 +736,7 @@ function on_party_invite(name) {
 
 ## Ranger
 
-(Ranger Code)[]
+[Ranger Example Script](https://github.com/lordachoo/adventureland/wiki/Ranger-Example-Script)
 
 # Scripts (Snippets)
 

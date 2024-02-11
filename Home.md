@@ -5,7 +5,10 @@ Just using this as my personal script/snippet/space
 ##### Table of Contents  
 [Scripts](#scripts)  
 
+# Scripts
+
+## Push Items (by id)
 
 ```
-
+for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }
 ```

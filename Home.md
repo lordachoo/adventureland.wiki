@@ -4,7 +4,8 @@ Just using this as my personal script/snippet/space
 
 ##### Table of Contents  
 
-- [Scripts (Snippets)](#scripts)  
+- [Scripts (Snippets)](#scripts)
+- [Scripts (Specific Tasks, Bots, Etc)](#buyupgrade-item-in-mainmap)
 
 # Scripts (Snippets)
 

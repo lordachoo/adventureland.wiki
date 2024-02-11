@@ -134,6 +134,7 @@ smart_move({ map: "main", x: -225, y: -125 })
 
 REF: [https://github.com/Crowns3bc/AdventureLand/tree/main/Gui](https://github.com/Crowns3bc/AdventureLand/tree/main/Gui)
 
+### Whole UI Combined Section -- EXP Counter, Crowns Damage Meter Vertical, Gold/Hour Meters
 ```
 /////////////////////////////////////////////
 /*

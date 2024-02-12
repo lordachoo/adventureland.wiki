@@ -32,10 +32,13 @@ Nothin Yet
 
 ## Push Items (by id)
 
-```for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }
+```
+for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }
 # Or w/ quantity
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i, 0); }
-Use Skill
+```
+## Use Skill
+```
 use_skill(skillName)
 use_skill(name, target_or_name=null, extra_arg=null)
 

@@ -36,6 +36,8 @@ Nothin Yet
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }
 # Or w/ quantity
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i, 0); }
+# Gold
+send_gold("CharacterName", 100000)
 ```
 ## Use Skill
 ```

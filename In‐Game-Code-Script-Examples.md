@@ -4,6 +4,10 @@ Just using this as my personal script/snippet/space
 
 # Script Sets By Class
 
+## Merchant
+
+[Merchant Example Script](https://github.com/lordachoo/adventureland/wiki/Merchant-Example-Script)
+
 ## Warrior
 
 Nothin Yet

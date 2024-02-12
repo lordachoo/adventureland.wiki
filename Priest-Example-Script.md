@@ -43,8 +43,7 @@ async function healParty() {
 	if (character.party) {
 		set_message("Init HP");
         for (let char_name in get_party()) {
-        	if (character.name === char_name) continue;
-            let party_member = parent.entities[char_name];
+            let party_member = get_entity(char_name); // changed parent.entities
             if(party_member == null) {
                 if(debug) console.log(char_name + " is out of render distance");
                 continue;

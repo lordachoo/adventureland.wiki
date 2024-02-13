@@ -36,10 +36,16 @@ Nothin Yet
 
 ## Push Items (by id)
 
-```
+```js
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }
 # Or w/ quantity
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i, 0); }
+## Better code .. 
+for (let i = 0; i < 10; i++) {
+  let item = character.items[i];
+  if (item) send_item("merchantsName", i, item.q ?? 1)
+}
+
 # Gold
 send_gold("CharacterName", 100000)
 ```

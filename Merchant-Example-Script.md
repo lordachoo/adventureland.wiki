@@ -2,6 +2,11 @@
 
 - Stuff
 
+## Goblin Guy (Ron)
+
+- Location: Wizards Crib -- Left of Main map , Main Area
+- Donate: 1M Gold == 3.2M Exp (3.2 gold/exp)
+
 ## Code
 
 ### Merchant booth auto open/close

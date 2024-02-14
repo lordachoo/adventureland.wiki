@@ -34,6 +34,17 @@ Nothin Yet
 
 # Snippets
 
+## Moving , automating moving character
+
+```js
+# Get the map name you're in / want to move to
+show_json(character.map)
+smart_move("woffice") to move to Wizards Crib since that is what show_json(character.map) returns 
+
+# More advanced, coords within map
+smart_move({ x: XXX , y: YYY, map: 'main'})
+```
+
 ## Push Items (by id)
 
 ```js

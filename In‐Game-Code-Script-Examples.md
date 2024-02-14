@@ -82,12 +82,23 @@ function on_cm(name, data) {
 
 ```js
 target = get_player("LordAjew");
-targetsTarget = target.target;
-assistTarget = get_nearest_monster({id: targetsTarget});
+assistTarget = get_nearest_monster({id: target.target});
 change_target(assistTarget);
 ```
 
-## Push Items (by id)
+### Check Mob Target
+
+```js
+let target=get_targeted_monster();
+    if(!target){
+        target=get_nearest_monster({type: 'bat'});
+        target
+    }
+    if (target.target !== 'CharName')
+        use_skill('taunt', target)
+```
+
+## Push Items (by id) / Gold
 
 ```js
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }

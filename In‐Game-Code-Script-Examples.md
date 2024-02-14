@@ -51,7 +51,8 @@ send_gold("CharacterName", 100000)
 ```
 ## Use Skill
 ```js
-use_skill(skillName)
+use_skill(skillName);
+
 use_skill(name, target_or_name=null, extra_arg=null)
 
 	if(!is_on_cooldown("partyheal") && character.mp > 400)

@@ -47,13 +47,34 @@ smart_move("woffice") to move to Wizards Crib since that is what show_json(chara
 smart_move({ x: XXX , y: YYY, map: 'main'})
 ```
 
+## Sending Messages / Triggering Other Characters
+
+```js
+setInterval(function bring_me_potions(){
+    for(type_id in potion_types)
+    {
+       let type = potion_types[type_id];
+       let num_potions = num_items(type);
+      if(num_potions < min_potions)
+       {
+            send_cm('ArchaMerch',{
+                message: 'bringpotions',
+                x: character.x,
+                y: character.y,
+                map: character.map
+            });
+        }
+    }
+},1000);
+```
+
 ## Push Items (by id)
 
 ```js
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i); }
-# Or w/ quantity
+// Or w/ quantity
 for (let i = 0; i < 10; i++) { send_item("LordAchoo", i, 0); }
-## Better code .. 
+// Better code .. 
 for (let i = 0; i < 10; i++) {
   let item = character.items[i];
   if (item) send_item("merchantsName", i, item.q ?? 1)
@@ -62,7 +83,7 @@ for (let i = 0; i < 10; i++) {
 # Gold
 send_gold("CharacterName", 100000)
 ```
-## Use Skill
+// Use Skill
 ```js
 use_skill(skillName);
 

@@ -50,7 +50,7 @@ for (let i = 0; i < 10; i++) {
 send_gold("CharacterName", 100000)
 ```
 ## Use Skill
-```
+```js
 use_skill(skillName)
 use_skill(name, target_or_name=null, extra_arg=null)
 
@@ -61,7 +61,7 @@ use_skill(name, target_or_name=null, extra_arg=null)
 	}
 ```
 ## Upgrade/Compounds
-```
+```js
 upgrade(inventory_index, scroll_index, offering_index=null)
 upgrade(2, 3)  // inventory.id - 0 based, last one is the 'upgrade scroll' item id 
 
@@ -69,10 +69,21 @@ compound(inventory_index1, index2, index3, scroll_index, offering_index=null)
 compound(2, 3, 4, 5) // these are inventory.id (starts with 0) - last one is the "compound scroll" 
 ```
 
+## Attack blacklist
+
+```js
+const TARGET_BLACKLIST = [ "Jr." ]
+
+		target=get_nearest_monster();
+		if (target && !TARGET_BLACKLIST.includes(target.name)) {
+			change_target(target);
+		}
+```
+
 # Server Actions
 
 ## Change Servers
-```
+```js
 change_server(region, name)
 change_server('EU', 'I')  // Change to Europas I
 change_server('US', 'PVP')  // Change to Americas PVP
@@ -86,7 +97,7 @@ change_server('US', 'PVP')  // Change to Americas PVP
 
 REF: From [Earthiverse](https://github.com/earthiverse/adventureland-bots/blob/master/source/vanilla_scripts/buy_and_upgrade.js)
 
-```
+```js
 const ITEM_TO_BUY_AND_UPGRADE = "helmet"
 const NUM_TO_KEEP = 4
 const NUM_TO_BUY = 5 // If this is less than NUM_TO_KEEP, we won't buy anything.
@@ -157,7 +168,7 @@ smart_move({ map: "main", x: -225, y: -125 })
 REF: [https://github.com/Crowns3bc/AdventureLand/tree/main/Gui](https://github.com/Crowns3bc/AdventureLand/tree/main/Gui)
 
 ### Whole UI Combined Section -- EXP Counter, Crowns Damage Meter Vertical, Gold/Hour Meters
-```
+```js
 /////////////////////////////////////////////
 /*
 * UI ELEMENTS (CROWN)

@@ -57,7 +57,7 @@ setInterval(function bring_me_potions(){
        let num_potions = num_items(type);
       if(num_potions < min_potions)
        {
-            send_cm('ArchaMerch',{
+            send_cm('CharName',{
                 message: 'bringpotions',
                 x: character.x,
                 y: character.y,
@@ -66,6 +66,12 @@ setInterval(function bring_me_potions(){
         }
     }
 },1000);
+
+function on_cm(name, data) {
+    if(name == "Character1" || name == "Character2" || name == "Character3" && data.message === "whateverYouSetHere") {
+            //whatever you want to happen on reading the above message
+    }
+}
 ```
 
 ## Push Items (by id)

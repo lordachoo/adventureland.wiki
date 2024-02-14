@@ -39,6 +39,8 @@ Nothin Yet
 ```js
 # Get the map name you're in / want to move to
 show_json(character.map)
+# Show all map info
+show_json(G.maps)
 smart_move("woffice") to move to Wizards Crib since that is what show_json(character.map) returns 
 
 # More advanced, coords within map

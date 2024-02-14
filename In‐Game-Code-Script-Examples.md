@@ -34,6 +34,8 @@ Nothin Yet
 
 # Snippets
 
+- This is examples of how to do certain things
+
 ## Moving , automating moving character
 
 ```js
@@ -72,6 +74,17 @@ function on_cm(name, data) {
             //whatever you want to happen on reading the above message
     }
 }
+```
+
+## Combat
+
+### Assist a player (target a target players target)
+
+```js
+target = get_player("LordAjew");
+targetsTarget = target.target;
+assistTarget = get_nearest_monster({id: targetsTarget});
+change_target(assistTarget);
 ```
 
 ## Push Items (by id)

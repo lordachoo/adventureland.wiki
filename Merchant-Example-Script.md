@@ -24,6 +24,8 @@ setInterval(function(){
 
 ### Exp Tracker
 
+- The below function is the game code (as of 2/14/24) for handing out Merchant booth exp 
+
 ```js
 setTimeout(
     function () {
@@ -62,3 +64,208 @@ setTimeout(
 ); //1
 ```
 
+```js
+var attack_mode=false
+var ENABLE_LOGS=true
+var ENABLE_PONTY=true
+var PONTY_TIMEOUT=30000
+var enableGoblinCheck=false
+var GOBLIN_TIMEOUT=60000 * 10
+var DESTROY_13_ENABLED=false
+
+// Whip Merchant Booth Out
+setInterval(function(){
+	set_message("Booth Check");
+    if (character.ctype === "merchant" && is_moving(character) && character.stand) close_stand();
+    if (character.ctype === "merchant" && !is_moving(character) && !character.stand) open_stand();
+},1000);
+
+/// BUY LISTS
+
+let PONTY_BUY_LIST = [];
+
+// add weapons and accessories
+PONTY_BUY_LIST.push(...[
+    "gcape", "bataxe", "lmace",
+    "xmace", "basher", "broom",
+    "t2bow", "t3bow", "rapier", "crossbow", "harpybow",
+    "glolipop", "ololipop",
+    "wbook0", "wbook1", "wbookhs",
+    "harbringer", "oozingterror", "blaster",
+    "fireblade", "dragondagger", "hdagger",
+    "scythe", "vsword", "vdagger", "vhammer",
+    "dartgun", "mshield",
+    "t2quiver", "exoarm",
+    "lunarmace",
+]);
+
+// add accessories
+PONTY_BUY_LIST.push(...[
+    "dexearring", "strearring", "intearring",
+    "rabbitsfoot", "vring", "solitaire", 
+    "suckerpunch", "ringofluck", "ringhs", "goldring", "zapper", "trigger",
+    "strbelt", "intbelt", "dexbelt", "sbelt", "mbelt",
+    "intamulet", "t2intamulet", "t2stramulet", "t2dexamulet",
+    "vorb", //"strring",
+    "orbofstr", "orbofdex", "orbofint",
+    "resistancering", "armorring",
+    "cring", "cearring", "lostearring",
+    "molesteeth", "mearring",
+    "snring", "amuletofm", "bfangamulet",
+    "sanguine", "mpxamulet", "mpxbelt", "northstar",
+    "talkingskull", "skullamulet", //"stramulet",
+	"intring","dexring","quiver","intamulet",
+	"intearring","dexearring",
+]);
+
+// add equipment
+PONTY_BUY_LIST.push(...[
+    "mittens", "supermittens", "angelwings",
+    "cyber", "glitch", "fury",
+    //"wcap", "wbreeches", "wshoes", "wattire", "wgloves",
+    "fcape", "vcape", "stealthcape",
+    "wingedboots",
+]);
+
+// add materials to the list
+PONTY_BUY_LIST.push(...[
+    //"spores", "cclaw",
+    "poison", "ink", "snakefang",
+    "carrot", "spidersilk",
+    "bfur", "lotusf", "funtoken",
+    "leather", "feather0", "feather1",
+    "drapes", "ascale", "pstem",
+    "essenceoffrost", //"essenceoffire",
+    "essenceoflife", "essenceofgreed",
+    "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8",
+    "beewings", "spores",
+    "btusk", "bfang", "bwing",
+    "goldenegg",
+    "cscale", "cshell",
+]);
+
+
+
+function custom_log(message) {
+    if (!ENABLE_LOGS) return;
+    log(message)
+}
+
+function buy_modifiers_from_npc(npc_name, items_to_buy=[]) {
+
+    custom_log(`Buying from: ${npc_name}`);
+
+    // not if we're in the bank
+    if (character.map.startsWith("bank")) return;
+
+    // npc_name - ponty or goblin
+    // items_to_buy - the list of items to look for
+    let buy_command = {
+        'secondhands': 'sbuy',
+        'lostandfound': 'sbuy'
+    }
+
+    // how many spaces available to buy stuff with
+    let emptySpaces = character.esize - 1;
+
+    // set up handler to receive the emit
+    parent.socket.once(`${npc_name}`, data => {
+        for (let d of data) {
+            // dont buy more stuff if we're full
+            if (!emptySpaces) {
+                custom_log("too full skipping")
+                continue
+            }
+            if (["carrotsword","cdragon"].includes(d.name)) continue;
+            if (d.p) {
+                custom_log(`${d.name} has modifier: ${d.rid}`)
+                parent.socket.emit(buy_command[npc_name], {
+                    "rid": d.rid,
+                    ...(npc_name === "lostandfound" && {f: true})
+                }, 1)
+                emptySpaces -= 1;
+            }
+
+            if (items_to_buy.includes(d.name)) {
+                parent.socket.emit(buy_command[npc_name], {
+                    "rid": d.rid,
+                    ...(npc_name === "lostandfound" && {f: true})
+                }, 1)
+                emptySpaces -= 1;
+            }
+
+            if (DESTROY_13_ENABLED) {
+                let item = G.items[d.name];
+                if (item?.g < DESTROY_13_THRESHOLD && item?.upgrade) {
+                    if (item?.level < 13)  continue;
+                    parent.socket.emit(buy_command[npc_name], {
+                        "rid": d.rid,
+                        ...(npc_name === "lostandfound" && {f: true})
+                    }, 1);
+                }
+            }
+        }
+    });
+
+    parent.socket.emit(`${npc_name}`);
+}
+
+////////// GOBLIN
+
+async function move_to_goblin() {
+	set_message("Move Gobbo");
+	custom_log("Move Gobbo");
+	await smart_move("woffice");
+}
+
+async function move_to_main() {
+	set_message("Move Main");
+	custom_log("Move Main");
+	await smart_move({ x: -3 , y: -3, map: 'main'})
+}
+
+function buy_from_goblin(items_to_buy=PONTY_BUY_LIST) {
+    if (character.map !== "woffice") {
+        custom_log("not in woffice");
+        return;
+    }
+    
+    if (character.s.hopsickness) {
+        custom_log("cannot purchase while sick");
+        return;
+    }
+    
+    items_to_buy.push(...["offeringp"])
+	set_message("Gobbo Check");
+    buy_modifiers_from_npc("lostandfound", items_to_buy)
+}
+
+/// PONTY
+
+function buy_from_ponty(items_to_buy=PONTY_BUY_LIST) {
+    if (!ENABLE_PONTY) return
+    if (character.map !== "main") {
+        custom_log("cannot buy from ponty while not in main map");
+        return;
+    }
+	set_message("Ponty Chk");
+    buy_modifiers_from_npc("secondhands", items_to_buy)
+}
+
+// Manually trigger Ponty buy when it loads
+buy_from_ponty();
+
+setInterval(function(){
+	buy_from_ponty();
+},PONTY_TIMEOUT);
+
+if(enableGoblinCheck) {
+	setInterval(async function(){
+		set_message("Gobbo Proc");
+		custom_log("Gobbo Proc");
+		await move_to_goblin();
+		await buy_from_goblin();
+		await move_to_main();
+	},GOBLIN_TIMEOUT);
+}
+```

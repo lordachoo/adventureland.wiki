@@ -49,6 +49,14 @@ smart_move("woffice") to move to Wizards Crib since that is what show_json(chara
 smart_move({ x: XXX , y: YYY, map: 'main'})
 ```
 
+## Send Mail
+
+```js
+send_mail("charName","SUBJECT HERE","Yo! This is a message",true)
+// true sends ITEM IN ID0 (FIRST SLOT)!
+// FALSE SENDS NO ITEM
+```
+
 ## Sending Messages / Triggering Other Characters
 
 ```js

@@ -22,6 +22,17 @@ setInterval(function(){
 },1000);
 ```
 
+### Lazy upgrade
+
+```js
+// Item in 0
+// Upgrade scroll in 1
+for (let i = 0; i < 7; i++) {
+	if (can_use("massproduction")) use_skill("massproduction")
+	await upgrade(0,1);
+}
+```
+
 ### Exp Tracker
 
 - The below function is the game code (as of 2/14/24) for handing out Merchant booth exp 

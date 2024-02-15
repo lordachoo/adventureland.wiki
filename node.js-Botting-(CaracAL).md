@@ -1,5 +1,7 @@
 # CaracAL Botting
 
+- Based on [CaracAL](https://github.com/numbereself/caracAL.git)
+
 ## Install
 
 - assumes NVM installed ( `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.38.0/install.sh | bash` )

@@ -9,6 +9,12 @@
 
 ## Code
 
+### Get Items from Bots (Comm)
+
+```js
+for (let i = 0; i < 50; i++) { send_item("LordAjew", i, 99); }
+```
+
 ### Merchant booth auto open/close
 
 - You get merchant exp for having booth open periodically so this lets you leave it open but still run around.

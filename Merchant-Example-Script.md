@@ -39,6 +39,15 @@ for (let i = 0; i < 7; i++) {
 }
 ```
 
+### Lazy Exchange
+
+```js
+// Item in 0
+for (let i = 0; i < 999; i++) {
+	await exchange(0);
+}
+```
+
 ### Exp Tracker
 
 - The below function is the game code (as of 2/14/24) for handing out Merchant booth exp 

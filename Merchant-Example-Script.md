@@ -13,6 +13,7 @@
 
 ```js
 for (let i = 0; i < 50; i++) { send_item("LordAjew", i, 99); }
+send_gold("LordAjew", 11800000)
 ```
 
 ### Merchant booth auto open/close

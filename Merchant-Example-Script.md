@@ -107,9 +107,9 @@ var enableGoblinCheck=false
 var GOBLIN_TIMEOUT=60000 * 10
 var DESTROY_13_ENABLED=false
 var enableCompound=true
-var COMPOUND_TIMEOUT=10000
+var COMPOUND_TIMEOUT=6000
 var enableUpgrades=true
-var UPGRADE_TIMEOUT=10000
+var UPGRADE_TIMEOUT=5000
 
 // Whip Merchant Booth Out
 setInterval(function(){
@@ -292,6 +292,7 @@ function buy_from_ponty(items_to_buy=PONTY_BUY_LIST) {
 
 // Manually trigger Ponty buy when it loads
 buy_from_ponty();
+buy_from_goblin();
 
 setInterval(function(){
 	buy_from_ponty();
@@ -307,34 +308,23 @@ if(enableGoblinCheck) {
 	},GOBLIN_TIMEOUT);
 }
 
-if(enableCompound) {
-	setInterval(async function(){
-		set_message("Compounding");
-		await go_compound();
-	},COMPOUND_TIMEOUT);
-}
-
-
 ///////////////////////// COMPOUND //////////////////////
 
-var whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp'];
+var compound_whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp'];
 var use_better_scrolls = false; //240,000 Gold Scroll = true [only will use for +2 and higher], 6,400 Gold Scroll = false [will only use base scroll no matter what]
 var maxLevel = 3;
 //compound settings
 
 if (enableCompound) {
 	setInterval(async function() {
-
-	  //Compound Items
-
+		set_message("Compounding");
 		await compound_items();
-
 	}, COMPOUND_TIMEOUT); 
 }
 
 async function compound_items() {
   let to_compound = character.items.reduce((collection, item, index) => {
-    if (item && item.level < maxLevel && whitelist.includes(item.name)) {
+    if (item && item.level < maxLevel && compound_whitelist.includes(item.name)) {
       let key = item.name + item.level;
       !collection.has(key) ? collection.set(key, [item.level, index]) : collection.get(key).push(index);
     }
@@ -373,7 +363,7 @@ function find_item(filter) {
 
 /////////////// UPGRADES //////////////////
 var emaxlevel = 7; //Max level it will stop upgrading items at if enabled
-var whitelist = ['wgloves', 'wbreeches',]; 
+var whitelist = ['wgloves', 'wbreeches', 'cupid',]; 
 
 if(enableUpgrades) {
 	setInterval(async function() {
@@ -400,7 +390,7 @@ async function upgrade(level) {
         parent.buy(scrollname);
         return;
       }
-
+		if (can_use("massproduction")) use_skill("massproduction")
       parent.socket.emit('upgrade', {
         item_num: i,
         scroll_num: scroll_slot,
@@ -426,6 +416,63 @@ function find_item(filter) {
   }
 
   return [-1, null];
+}
+```
+
+### Auto Exchange
+
+```js
+var eItem = false; //Enable exchanging of items = true, Disable exchanging of items = false
+var whitelist = []; //whitelist is for the exchanging of items
+
+setInterval(function() {
+
+  //exchanges items in whitelist
+  if (eItem) {
+    exchangeItem()
+  }
+
+}, 1000 / 4); //Loop every 1/4 seconds.
+
+function exchangeItem() {
+  for (let i = 0; i < character.items.length; i++) {
+    let c = character.items[i];
+    if (c) {
+      if (c && whitelist.includes(c.name)) {
+
+        exchange(i)
+        parent.e_item = i;
+      }
+    }
+  }
+}
+```
+
+### Auto Sell
+
+```js
+var sItem = false; //Enable selling of items = true, Disable selling of items = false
+var whitelist = []; //whitelist is for the selling of items
+
+setInterval(function() {
+
+  //sells items in whitelist
+  if (sItem) {
+    sellItem()
+  }
+
+}, 1000 / 4); //Loop every 1/4 seconds.
+
+function sellItem() {
+  for (let i = 0; i < character.items.length; i++) {
+    let c = character.items[i];
+    if (c) {
+      if (c && whitelist.includes(c.name)) {
+
+        sell(i);
+      }
+    }
+  }
 }
 ```
 

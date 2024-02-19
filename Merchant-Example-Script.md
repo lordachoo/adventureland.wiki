@@ -356,3 +356,65 @@ function find_item(filter) {
   return [-1, null];
 }
 ```
+
+### Auto Upgrades
+
+- Taken/Modified From : [github.com/JourneyOver/Adventure_Land_Codes](https://github.com/JourneyOver/Adventure_Land_Codes/blob/144a132f096627905a8e102e8a76db981a759a68/Code%20Snippits/Auto%20Upgrading%20%26%20Compounding%20%26%20Selling%20%26%20Exchanging/Auto%20Upgrading/Auto%20Upgrade%20Items%202.js)
+
+```js
+var emaxlevel = 7; //Max level it will stop upgrading items at if enabled
+var whitelist = ['wgloves', 'wbreeches',]; 
+
+if(enableUpgrades) {
+	setInterval(async function() {
+		await upgrade(emaxlevel);
+	}, UPGRADE_TIMEOUT);
+}
+
+async function upgrade(level) {
+	set_message("UPGRADING");
+  for (let i = 0; i < character.items.length; i++) {
+    let c = character.items[i];
+    if (c && whitelist.includes(c.name) && c.level < level) {
+      let grades = get_grade(c);
+      let scrollname;
+      if (c.level < grades[0])
+        scrollname = 'scroll0';
+      else if (c.level < grades[1])
+        scrollname = 'scroll1';
+      else
+        scrollname = 'scroll2';
+
+      let [scroll_slot, scroll] = find_item(i => i.name == scrollname);
+      if (!scroll) {
+        parent.buy(scrollname);
+        return;
+      }
+
+      parent.socket.emit('upgrade', {
+        item_num: i,
+        scroll_num: scroll_slot,
+        offering_num: null,
+        clevel: c.level
+      });
+      return;
+    }
+  }
+}
+
+function get_grade(item) {
+  return parent.G.items[item.name].grades;
+}
+
+// Returns the item slot and the item given the slot to start from and a filter.
+function find_item(filter) {
+  for (let i = 0; i < character.items.length; i++) {
+    let item = character.items[i];
+
+    if (item && filter(item))
+      return [i, character.items[i]];
+  }
+
+  return [-1, null];
+}
+```

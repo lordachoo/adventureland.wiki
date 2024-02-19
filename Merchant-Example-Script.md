@@ -91,6 +91,13 @@ setTimeout(
 ); //1
 ```
 
+### Example Compounded/Combined Merchant Script
+
+- Pony Buy
+- Walk to Gobbo (although he doesn't unlock his list automatically or use the thing to keep it unlocked after disconn)
+- Auto Upgrade (with options)
+- Auto Compound (with options)
+
 ```js
 var attack_mode=false
 var ENABLE_LOGS=true
@@ -99,6 +106,10 @@ var PONTY_TIMEOUT=30000
 var enableGoblinCheck=false
 var GOBLIN_TIMEOUT=60000 * 10
 var DESTROY_13_ENABLED=false
+var enableCompound=true
+var COMPOUND_TIMEOUT=10000
+var enableUpgrades=true
+var UPGRADE_TIMEOUT=10000
 
 // Whip Merchant Booth Out
 setInterval(function(){
@@ -294,6 +305,127 @@ if(enableGoblinCheck) {
 		await buy_from_goblin();
 		await move_to_main();
 	},GOBLIN_TIMEOUT);
+}
+
+if(enableCompound) {
+	setInterval(async function(){
+		set_message("Compounding");
+		await go_compound();
+	},COMPOUND_TIMEOUT);
+}
+
+
+///////////////////////// COMPOUND //////////////////////
+
+var whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp'];
+var use_better_scrolls = false; //240,000 Gold Scroll = true [only will use for +2 and higher], 6,400 Gold Scroll = false [will only use base scroll no matter what]
+var maxLevel = 3;
+//compound settings
+
+if (enableCompound) {
+	setInterval(async function() {
+
+	  //Compound Items
+
+		await compound_items();
+
+	}, COMPOUND_TIMEOUT); 
+}
+
+async function compound_items() {
+  let to_compound = character.items.reduce((collection, item, index) => {
+    if (item && item.level < maxLevel && whitelist.includes(item.name)) {
+      let key = item.name + item.level;
+      !collection.has(key) ? collection.set(key, [item.level, index]) : collection.get(key).push(index);
+    }
+    return collection;
+  }, new Map());
+
+  for (var c of to_compound.values()) {
+    let scroll_name = use_better_scrolls && c[0] > 1 ? 'cscroll1' : 'cscroll0';
+
+    for (let i = 1; i + 2 < c.length; i += 3) {
+      let [scroll, _] = find_item(i => i.name == scroll_name);
+      if (scroll == -1) {
+        parent.buy(scroll_name);
+        return;
+      }
+      parent.socket.emit('compound', {
+        items: [c[i], c[i + 1], c[i + 2]],
+        scroll_num: scroll,
+        offering_num: null,
+        clevel: c[0]
+      });
+    }
+  }
+}
+
+function find_item(filter) {
+  for (let i = 0; i < character.items.length; i++) {
+    let item = character.items[i];
+
+    if (item && filter(item))
+      return [i, character.items[i]];
+  }
+
+  return [-1, null];
+}
+
+/////////////// UPGRADES //////////////////
+var emaxlevel = 7; //Max level it will stop upgrading items at if enabled
+var whitelist = ['wgloves', 'wbreeches',]; 
+
+if(enableUpgrades) {
+	setInterval(async function() {
+		await upgrade(emaxlevel);
+	}, UPGRADE_TIMEOUT);
+}
+
+async function upgrade(level) {
+	set_message("UPGRADING");
+  for (let i = 0; i < character.items.length; i++) {
+    let c = character.items[i];
+    if (c && whitelist.includes(c.name) && c.level < level) {
+      let grades = get_grade(c);
+      let scrollname;
+      if (c.level < grades[0])
+        scrollname = 'scroll0';
+      else if (c.level < grades[1])
+        scrollname = 'scroll1';
+      else
+        scrollname = 'scroll2';
+
+      let [scroll_slot, scroll] = find_item(i => i.name == scrollname);
+      if (!scroll) {
+        parent.buy(scrollname);
+        return;
+      }
+
+      parent.socket.emit('upgrade', {
+        item_num: i,
+        scroll_num: scroll_slot,
+        offering_num: null,
+        clevel: c.level
+      });
+      return;
+    }
+  }
+}
+
+function get_grade(item) {
+  return parent.G.items[item.name].grades;
+}
+
+// Returns the item slot and the item given the slot to start from and a filter.
+function find_item(filter) {
+  for (let i = 0; i < character.items.length; i++) {
+    let item = character.items[i];
+
+    if (item && filter(item))
+      return [i, character.items[i]];
+  }
+
+  return [-1, null];
 }
 ```
 

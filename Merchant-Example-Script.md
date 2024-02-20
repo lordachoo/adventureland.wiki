@@ -56,48 +56,6 @@ for (let i = 0; i < 999; i++) {
 }
 ```
 
-### Exp Tracker
-
-- The below function is the game code (as of 2/14/24) for handing out Merchant booth exp 
-
-```js
-setTimeout(
-    function () {
-        setInterval(
-            function () {
-                for (var id in players) {
-                    var player = players[id];
-                    if (player.type == "merchant" && player.p.stand) {
-                        var xp = 1000;
-                        if (player.level <= 40) {
-                            xp = G.levels[player.level] / 100;
-                        } else if (player.level <= 60) {
-                            xp = G.levels[player.level] / 200;
-                        } else if (player.level <= 70) {
-                            xp = G.levels[player.level] / 400;
-                        } else {
-                            xp = G.levels[70] / 400;
-                        }
-                        xp = parseInt(Math.round(xp));
-                        player.xp += xp;
-                        player.socket.emit("game_log", "Gained " + to_pretty_num(xp) + " marketing XP");
-                        player.socket.emit("disappearing_text", {
-                            message: "+" + xp,
-                            x: player.x,
-                            y: player.y - 32,
-                            args: { color: "gray", size: "large" },
-                        });
-                        resend(player, "reopen+u+cid");
-                    }
-                }
-            },
-            3 * 60 * 60 * 1000,
-        ); //3
-    },
-    1 * 60 * 60 * 1000,
-); //1
-```
-
 ### Example Compounded/Combined Merchant Script
 
 - Pony Buy

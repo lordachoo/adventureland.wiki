@@ -14,6 +14,9 @@
 ```js
 // spooky forest snakes
 smart_move({ x: 267 , y: -702, map: 'halloween'})
+
+// Ponty/Mainmap
+smart_move({ x: -3 , y: -3, map: 'main'})
 ```
 
 ### Get Items from Bots (Comm)

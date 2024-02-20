@@ -22,8 +22,12 @@ smart_move({ x: -3 , y: -3, map: 'main'})
 ### Get Items from Bots (Comm)
 
 ```js
-for (let i = 0; i < 50; i++) { send_item("LordAjew", i, 99); }
+// move all items to Merch
+for (let i = 0; i < 41; i++) { send_item("LordAjew", i, 99); }
+// send gold
 send_gold("LordAjew", 11800000)
+// Move item on bots from first to last
+swap(0,41)
 ```
 
 ### Merchant booth auto open/close

@@ -23,7 +23,8 @@ smart_move({ x: -3 , y: -3, map: 'main'})
 
 ```js
 // move all items to Merch
-for (let i = 0; i < 41; i++) { send_item("LordAjew", i, 99); }
+// Purposely NOT transfering up to slot 41 (Trackatrix slot)
+for (let i = 0; i < 40; i++) { send_item("LordAjew", i, 99); }
 // send gold
 send_gold("LordAjew", 11800000)
 // Move item on bots from first to last

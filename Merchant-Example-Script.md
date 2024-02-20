@@ -9,6 +9,13 @@
 
 ## Code
 
+### Go To "X" Camp
+
+```js
+// spooky forest snakes
+smart_move({ x: 267 , y: -702, map: 'halloween'})
+```
+
 ### Get Items from Bots (Comm)
 
 ```js

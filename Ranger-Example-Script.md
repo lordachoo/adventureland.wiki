@@ -24,7 +24,7 @@ function threeShot() {
 	use_skill("3shot",targets);	
 }
 
-threeShot();
+if(!is_on_cooldown("3shot") && character.mp > 199) threeShot(); 
 ```
 
 ### Combined Code

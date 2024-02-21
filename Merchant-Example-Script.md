@@ -46,7 +46,11 @@ setInterval(function(){
 
 ### Lazy mine (once)
 
+- Will move to tunnel and mine until it mines, cooldown after you get a fragment is 7440 seconds (2 hours 4 minutes)
+
 ```js
+// Go to the wall
+await smart_move({ x: -264 , y: -195, map: 'tunnel'})
 setInterval(function(){
 	use_hp_or_mp();
     if (character.ctype === "merchant" && !is_moving(character) && can_use("mining") && character.mp > 119) { 

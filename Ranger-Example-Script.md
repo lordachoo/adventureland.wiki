@@ -11,6 +11,20 @@
 
 ## Code
 
+### 3 Shot Example
+
+```js
+var targets=[];
+for(id in parent.entities)
+	if(parent.entities[id].type=="monster" && is_in_range(parent.entities[id],"3shot") && targets.length<3)
+		targets.push(parent.entities[id]);
+
+// Use 3-Shot with a Ranger on 3 targets
+use_skill("3shot",targets);
+```
+
+### Combined Code
+
 ```javascript
 var attack_mode=true
 var move_mode=false

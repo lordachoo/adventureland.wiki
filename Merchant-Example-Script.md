@@ -44,6 +44,18 @@ setInterval(function(){
 },1000);
 ```
 
+### Lazy mine (once)
+
+```js
+setInterval(function(){
+	use_hp_or_mp();
+    if (character.ctype === "merchant" && !is_moving(character) && can_use("mining") && character.mp > 119) { 
+		set_message("mining"); 
+		use_skill("mining");
+	}
+},1000);
+```
+
 ### Lazy upgrade
 
 ```js

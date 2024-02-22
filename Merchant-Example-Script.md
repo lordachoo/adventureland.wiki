@@ -586,3 +586,151 @@ function find_item(filter) {
   return [-1, null];
 }
 ```
+
+### Mining / Fishing (Autonomous)
+
+```js
+// Fishing/Mining Check
+// If you can mine, go mine
+// If you can fish, go fish
+// If you've done both, park ass in main for ponty/upgrades/combines
+setInterval(async function(){
+	if(can_use("mining")) {
+		set_message("Mining");
+		do_action("mining");
+	}
+	if(can_use("fishing") && !can_use("mining")) {
+		set_message("Fishing");
+	 	do_action("fishing");
+	}
+	if(!can_use("mining") && !can_use("fishing")) {
+		set_message("Fished/Mined");
+		await smart_move({ x: -3 , y: -3, map: 'main'})
+	}
+},1000 * 60);
+
+/*
+* DO_ACTION // FISH / MINING
+*/
+function do_action(action) {
+        if (IGNORE_ACTION) return
+
+        // dont do if there's something else going on
+        //if (!action || this.current_action || smart.moving)
+	if (!action || smart.moving)
+            return;
+
+        // don't do anything while it's on cooldown
+        if (is_on_cooldown(action)) {
+            return;
+        }
+
+        // what to equip per skill
+        let item_map = {
+            fishing: "rod",
+            mining: "pickaxe"
+        }
+
+        // where to go
+        let location_map = {
+            fishing: {map: 'main', x: -1368, y: -216},
+            mining: {map: 'tunnel', x: -280, y: -26}
+        }
+        let location = location_map[action]
+
+        set_current_action(action);
+        smart_move(location)
+            .then(
+            (success) => {
+                custom_log("got to destination")
+                // turn on current action
+                set_current_action(action);
+
+                let itemName = item_map[action]
+                let itemIndex = locate_item(itemName)
+                if (!character.slots.mainhand || !(character.slots.mainhand.name == itemName));
+                    equip(itemIndex)
+
+                doAction(action);
+            },
+            (failure) => {
+                custom_log(`Couldn't go ${action}`);
+            }
+        )
+}
+
+function set_current_action(action) {
+	var currentAction = action;
+	set_message("Set Action"+action);
+}
+
+function clear_current_action(action) {
+	set_message("Clear Action"+action);
+	var currentAction = "none";
+}
+
+const doAction = (action) => {
+	set_message("Action:"+ action);
+	  if(character.mp < 119) {
+		  //close.stand();
+		  use_hp_or_mp();
+	  }
+      if (is_on_cooldown(action)) {
+        clear_current_action(action);
+        unequip("mainhand");
+        if (quantity("broom")) {
+          equip(locate_item("broom"));
+        }
+        return;
+      }
+
+      if (!character.c[action]) {
+        use_skill(action);
+      }
+
+      // item broke
+      if (!character.slots.mainhand) {
+        custom_log("Tool broke: " + itemName);
+        clear_current_action(action);
+      }
+      setTimeout(() => doAction(action), parent.character.c[action]?.ms ?? 1000);
+}
+
+/*
+* Automatically put buy order for tools if you don't have em for autonomous fishing/mining shit
+*/
+function check_for_tools() {
+    let hasRod = false;
+    let hasPickaxe = false;
+    let hasRodWish = false;
+    let hasPickaxeWish = false;
+    for (let item of character.items) {
+        if (item?.name == "pickaxe") {
+            hasPickaxe = true;
+        }
+
+        if (item?.name == "rod") {
+            hasRod = true;
+        }
+    }
+
+    for (let slot of Object.keys(character.slots)) {
+        let item = character.slots[slot];
+        if (item?.name == "pickaxe") {
+            hasPickaxeWish = true;
+        }
+        if (item?.name == "rod") {
+            hasRodWish = true;
+        }
+    }
+    if (!hasRod && !hasRodWish) buy_tool("rod");
+    if (!hasPickaxe && !hasPickaxeWish) buy_tool("pickaxe");
+}
+
+if (ENABLE_BUY_TOOLS) {
+    check_for_tools()
+    setInterval(check_for_tools, 60000);
+}
+
+/////////// END do_action / Mining/Fishing
+```

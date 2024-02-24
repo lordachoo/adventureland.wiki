@@ -724,3 +724,80 @@ const doAction = (action) => {
 
 /////////// END do_action / Mining/Fishing
 ```
+
+### Mass Auto List Items (Non Stackable Stuff)
+
+```js
+let sellTimer = null;
+
+function sell_item(itemName, itemPrice, quantity=1) {
+
+    quantity = quantity ?? 1;
+
+    // locate item index using name
+    let itemIndex = locate_item(itemName);
+    
+    log(`index: ${itemIndex}`);
+
+    // item doesn't exist in inventory if less than 0
+    if (itemIndex < 0) return false;
+
+    // iterate over character slots, look for trade slots
+    Object.keys(character.slots).filter(key => key.includes("trade")).forEach( (key, tradeIndex) => {
+        // trade slots start at 1, e.g. trade1
+        tradeIndex += 1;
+
+        log(`Key: ${key} and tradeIndex${tradeIndex}`);
+
+        // check if there's a slotted item in there
+        let slottedItem = character.slots[key];
+        log(`Slotted item: ${slottedItem?.name}`)
+
+        // skip if so
+        if (slottedItem?.name) return;
+
+        log(`Putting ${quantity}x item ${itemName} in inventory's spot ${itemIndex} into the trade spot trade${tradeIndex} at the price ${itemPrice}`)
+
+        // getting here we have an empty space
+        trade(itemIndex, tradeIndex, itemPrice, quantity)
+    })
+}
+
+function sellItem(itemName, price) {
+    
+    // check to see if there's an existing order on the stand
+    let buyOrderUp = false;
+    Object.keys(character.slots).filter(key => key.includes("trade")).forEach( key => {
+        if (key === itemName) {
+            buyOrderUp = true;
+        }
+    });
+    
+    if (!quantity(itemName)) {
+        log(`No more ${itemName} in inventory`);
+        // dont set more timeouts
+        return;
+    }
+        
+    // if there's a buy order, check again in a little bit
+    if (buyOrderUp) {
+        // set timer and exit the func
+        sellTimer = setTimeout(() => {
+            sellItem(itemName, price)
+        }, 1000);
+        return;
+    }
+        
+    // the item should exist
+    result = sell_item(itemName, price)
+    
+    if (result === false) {
+        return
+    }
+    // start the timer
+    sellTimer = setTimeout(() => sellItem(itemName, price), 1000);
+    
+}
+
+sellItem("lostearring", 1250000)
+```

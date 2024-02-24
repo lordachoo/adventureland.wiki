@@ -80,333 +80,7 @@ for (let i = 0; i < 999; i++) {
 }
 ```
 
-### Example Compounded/Combined Merchant Script
 
-- Pony Buy
-- Walk to Gobbo (although he doesn't unlock his list automatically or use the thing to keep it unlocked after disconn)
-- Auto Upgrade (with options)
-- Auto Compound (with options)
-
-```js
-var attack_mode=false
-var ENABLE_LOGS=true
-var ENABLE_PONTY=true
-var PONTY_TIMEOUT=30000
-var enableGoblinCheck=false
-var GOBLIN_TIMEOUT=60000 * 10
-var DESTROY_13_ENABLED=false
-var enableCompound=true
-var COMPOUND_TIMEOUT=6000
-var enableUpgrades=true
-var UPGRADE_TIMEOUT=5000
-
-// Whip Merchant Booth Out
-setInterval(function(){
-	set_message("Booth Check");
-    if (character.ctype === "merchant" && is_moving(character) && character.stand) close_stand();
-    if (character.ctype === "merchant" && !is_moving(character) && !character.stand) open_stand();
-},1000);
-
-/// BUY LISTS
-
-let PONTY_BUY_LIST = [];
-
-// add weapons and accessories
-PONTY_BUY_LIST.push(...[
-    "gcape", "bataxe", "lmace",
-    "xmace", "basher", "broom",
-    "t2bow", "t3bow", "rapier", "crossbow", "harpybow",
-    "glolipop", "ololipop",
-    "wbook0", "wbook1", "wbookhs",
-    "harbringer", "oozingterror", "blaster",
-    "fireblade", "dragondagger", "hdagger",
-    "scythe", "vsword", "vdagger", "vhammer",
-    "dartgun", "mshield",
-    "t2quiver", "exoarm",
-    "lunarmace",
-]);
-
-// add accessories
-PONTY_BUY_LIST.push(...[
-    "dexearring", "strearring", "intearring",
-    "rabbitsfoot", "vring", "solitaire", 
-    "suckerpunch", "ringofluck", "ringhs", "goldring", "zapper", "trigger",
-    "strbelt", "intbelt", "dexbelt", "sbelt", "mbelt",
-    "intamulet", "t2intamulet", "t2stramulet", "t2dexamulet",
-    "vorb", //"strring",
-    "orbofstr", "orbofdex", "orbofint",
-    "resistancering", "armorring",
-    "cring", "cearring", "lostearring",
-    "molesteeth", "mearring",
-    "snring", "amuletofm", "bfangamulet",
-    "sanguine", "mpxamulet", "mpxbelt", "northstar",
-    "talkingskull", "skullamulet", //"stramulet",
-	"intring","dexring","quiver","intamulet",
-	"intearring","dexearring",
-]);
-
-// add equipment
-PONTY_BUY_LIST.push(...[
-    "mittens", "supermittens", "angelwings",
-    "cyber", "glitch", "fury",
-    //"wcap", "wbreeches", "wshoes", "wattire", "wgloves",
-    "fcape", "vcape", "stealthcape",
-    "wingedboots",
-]);
-
-// add materials to the list
-PONTY_BUY_LIST.push(...[
-    //"spores", "cclaw",
-    "poison", "ink", "snakefang",
-    "carrot", "spidersilk",
-    "bfur", "lotusf", "funtoken",
-    "leather", "feather0", "feather1",
-    "drapes", "ascale", "pstem",
-    "essenceoffrost", //"essenceoffire",
-    "essenceoflife", "essenceofgreed",
-    "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8",
-    "beewings", "spores",
-    "btusk", "bfang", "bwing",
-    "goldenegg",
-    "cscale", "cshell",
-]);
-
-
-
-function custom_log(message) {
-    if (!ENABLE_LOGS) return;
-    log(message)
-}
-
-function buy_modifiers_from_npc(npc_name, items_to_buy=[]) {
-
-    custom_log(`Buying from: ${npc_name}`);
-
-    // not if we're in the bank
-    if (character.map.startsWith("bank")) return;
-
-    // npc_name - ponty or goblin
-    // items_to_buy - the list of items to look for
-    let buy_command = {
-        'secondhands': 'sbuy',
-        'lostandfound': 'sbuy'
-    }
-
-    // how many spaces available to buy stuff with
-    let emptySpaces = character.esize - 1;
-
-    // set up handler to receive the emit
-    parent.socket.once(`${npc_name}`, data => {
-        for (let d of data) {
-            // dont buy more stuff if we're full
-            if (!emptySpaces) {
-                custom_log("too full skipping")
-                continue
-            }
-            if (["carrotsword","cdragon"].includes(d.name)) continue;
-            if (d.p) {
-                custom_log(`${d.name} has modifier: ${d.rid}`)
-                parent.socket.emit(buy_command[npc_name], {
-                    "rid": d.rid,
-                    ...(npc_name === "lostandfound" && {f: true})
-                }, 1)
-                emptySpaces -= 1;
-            }
-
-            if (items_to_buy.includes(d.name)) {
-                parent.socket.emit(buy_command[npc_name], {
-                    "rid": d.rid,
-                    ...(npc_name === "lostandfound" && {f: true})
-                }, 1)
-                emptySpaces -= 1;
-            }
-
-            if (DESTROY_13_ENABLED) {
-                let item = G.items[d.name];
-                if (item?.g < DESTROY_13_THRESHOLD && item?.upgrade) {
-                    if (item?.level < 13)  continue;
-                    parent.socket.emit(buy_command[npc_name], {
-                        "rid": d.rid,
-                        ...(npc_name === "lostandfound" && {f: true})
-                    }, 1);
-                }
-            }
-        }
-    });
-
-    parent.socket.emit(`${npc_name}`);
-}
-
-////////// GOBLIN
-
-async function move_to_goblin() {
-	set_message("Move Gobbo");
-	custom_log("Move Gobbo");
-	await smart_move("woffice");
-}
-
-async function move_to_main() {
-	set_message("Move Main");
-	custom_log("Move Main");
-	await smart_move({ x: -3 , y: -3, map: 'main'})
-}
-
-function buy_from_goblin(items_to_buy=PONTY_BUY_LIST) {
-    if (character.map !== "woffice") {
-        custom_log("not in woffice");
-        return;
-    }
-    
-    if (character.s.hopsickness) {
-        custom_log("cannot purchase while sick");
-        return;
-    }
-    
-    items_to_buy.push(...["offeringp"])
-	set_message("Gobbo Check");
-    buy_modifiers_from_npc("lostandfound", items_to_buy)
-}
-
-/// PONTY
-
-function buy_from_ponty(items_to_buy=PONTY_BUY_LIST) {
-    if (!ENABLE_PONTY) return
-    if (character.map !== "main") {
-        custom_log("cannot buy from ponty while not in main map");
-        return;
-    }
-	set_message("Ponty Chk");
-    buy_modifiers_from_npc("secondhands", items_to_buy)
-}
-
-// Manually trigger Ponty buy when it loads
-buy_from_ponty();
-buy_from_goblin();
-
-setInterval(function(){
-	buy_from_ponty();
-},PONTY_TIMEOUT);
-
-if(enableGoblinCheck) {
-	setInterval(async function(){
-		set_message("Gobbo Proc");
-		custom_log("Gobbo Proc");
-		await move_to_goblin();
-		await buy_from_goblin();
-		await move_to_main();
-	},GOBLIN_TIMEOUT);
-}
-
-///////////////////////// COMPOUND //////////////////////
-
-var compound_whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp'];
-var use_better_scrolls = false; //240,000 Gold Scroll = true [only will use for +2 and higher], 6,400 Gold Scroll = false [will only use base scroll no matter what]
-var maxLevel = 3;
-//compound settings
-
-if (enableCompound) {
-	setInterval(async function() {
-		set_message("Compounding");
-		await compound_items();
-	}, COMPOUND_TIMEOUT); 
-}
-
-async function compound_items() {
-  let to_compound = character.items.reduce((collection, item, index) => {
-    if (item && item.level < maxLevel && compound_whitelist.includes(item.name)) {
-      let key = item.name + item.level;
-      !collection.has(key) ? collection.set(key, [item.level, index]) : collection.get(key).push(index);
-    }
-    return collection;
-  }, new Map());
-
-  for (var c of to_compound.values()) {
-    let scroll_name = use_better_scrolls && c[0] > 1 ? 'cscroll1' : 'cscroll0';
-
-    for (let i = 1; i + 2 < c.length; i += 3) {
-      let [scroll, _] = find_item(i => i.name == scroll_name);
-      if (scroll == -1) {
-        parent.buy(scroll_name);
-        return;
-      }
-      parent.socket.emit('compound', {
-        items: [c[i], c[i + 1], c[i + 2]],
-        scroll_num: scroll,
-        offering_num: null,
-        clevel: c[0]
-      });
-    }
-  }
-}
-
-function find_item(filter) {
-  for (let i = 0; i < character.items.length; i++) {
-    let item = character.items[i];
-
-    if (item && filter(item))
-      return [i, character.items[i]];
-  }
-
-  return [-1, null];
-}
-
-/////////////// UPGRADES //////////////////
-var emaxlevel = 7; //Max level it will stop upgrading items at if enabled
-var whitelist = ['wgloves', 'wbreeches', 'cupid',]; 
-
-if(enableUpgrades) {
-	setInterval(async function() {
-		await upgrade(emaxlevel);
-	}, UPGRADE_TIMEOUT);
-}
-
-async function upgrade(level) {
-	set_message("UPGRADING");
-  for (let i = 0; i < character.items.length; i++) {
-    let c = character.items[i];
-    if (c && whitelist.includes(c.name) && c.level < level) {
-      let grades = get_grade(c);
-      let scrollname;
-      if (c.level < grades[0])
-        scrollname = 'scroll0';
-      else if (c.level < grades[1])
-        scrollname = 'scroll1';
-      else
-        scrollname = 'scroll2';
-
-      let [scroll_slot, scroll] = find_item(i => i.name == scrollname);
-      if (!scroll) {
-        parent.buy(scrollname);
-        return;
-      }
-		if (can_use("massproduction")) use_skill("massproduction")
-      parent.socket.emit('upgrade', {
-        item_num: i,
-        scroll_num: scroll_slot,
-        offering_num: null,
-        clevel: c.level
-      });
-      return;
-    }
-  }
-}
-
-function get_grade(item) {
-  return parent.G.items[item.name].grades;
-}
-
-// Returns the item slot and the item given the slot to start from and a filter.
-function find_item(filter) {
-  for (let i = 0; i < character.items.length; i++) {
-    let item = character.items[i];
-
-    if (item && filter(item))
-      return [i, character.items[i]];
-  }
-
-  return [-1, null];
-}
-```
 
 ### Auto Exchange
 
@@ -800,4 +474,333 @@ function sellItem(itemName, price) {
 }
 
 sellItem("lostearring", 1250000)
+```
+
+
+## Example Compounded/Combined Merchant Script
+
+- Pony Buy
+- Walk to Gobbo (although he doesn't unlock his list automatically or use the thing to keep it unlocked after disconn)
+- Auto Upgrade (with options)
+- Auto Compound (with options)
+
+```js
+var attack_mode=false
+var ENABLE_LOGS=true
+var ENABLE_PONTY=true
+var PONTY_TIMEOUT=30000
+var enableGoblinCheck=false
+var GOBLIN_TIMEOUT=60000 * 10
+var DESTROY_13_ENABLED=false
+var enableCompound=true
+var COMPOUND_TIMEOUT=6000
+var enableUpgrades=true
+var UPGRADE_TIMEOUT=5000
+
+// Whip Merchant Booth Out
+setInterval(function(){
+	set_message("Booth Check");
+    if (character.ctype === "merchant" && is_moving(character) && character.stand) close_stand();
+    if (character.ctype === "merchant" && !is_moving(character) && !character.stand) open_stand();
+},1000);
+
+/// BUY LISTS
+
+let PONTY_BUY_LIST = [];
+
+// add weapons and accessories
+PONTY_BUY_LIST.push(...[
+    "gcape", "bataxe", "lmace",
+    "xmace", "basher", "broom",
+    "t2bow", "t3bow", "rapier", "crossbow", "harpybow",
+    "glolipop", "ololipop",
+    "wbook0", "wbook1", "wbookhs",
+    "harbringer", "oozingterror", "blaster",
+    "fireblade", "dragondagger", "hdagger",
+    "scythe", "vsword", "vdagger", "vhammer",
+    "dartgun", "mshield",
+    "t2quiver", "exoarm",
+    "lunarmace",
+]);
+
+// add accessories
+PONTY_BUY_LIST.push(...[
+    "dexearring", "strearring", "intearring",
+    "rabbitsfoot", "vring", "solitaire", 
+    "suckerpunch", "ringofluck", "ringhs", "goldring", "zapper", "trigger",
+    "strbelt", "intbelt", "dexbelt", "sbelt", "mbelt",
+    "intamulet", "t2intamulet", "t2stramulet", "t2dexamulet",
+    "vorb", //"strring",
+    "orbofstr", "orbofdex", "orbofint",
+    "resistancering", "armorring",
+    "cring", "cearring", "lostearring",
+    "molesteeth", "mearring",
+    "snring", "amuletofm", "bfangamulet",
+    "sanguine", "mpxamulet", "mpxbelt", "northstar",
+    "talkingskull", "skullamulet", //"stramulet",
+	"intring","dexring","quiver","intamulet",
+	"intearring","dexearring",
+]);
+
+// add equipment
+PONTY_BUY_LIST.push(...[
+    "mittens", "supermittens", "angelwings",
+    "cyber", "glitch", "fury",
+    //"wcap", "wbreeches", "wshoes", "wattire", "wgloves",
+    "fcape", "vcape", "stealthcape",
+    "wingedboots",
+]);
+
+// add materials to the list
+PONTY_BUY_LIST.push(...[
+    //"spores", "cclaw",
+    "poison", "ink", "snakefang",
+    "carrot", "spidersilk",
+    "bfur", "lotusf", "funtoken",
+    "leather", "feather0", "feather1",
+    "drapes", "ascale", "pstem",
+    "essenceoffrost", //"essenceoffire",
+    "essenceoflife", "essenceofgreed",
+    "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8",
+    "beewings", "spores",
+    "btusk", "bfang", "bwing",
+    "goldenegg",
+    "cscale", "cshell",
+]);
+
+
+
+function custom_log(message) {
+    if (!ENABLE_LOGS) return;
+    log(message)
+}
+
+function buy_modifiers_from_npc(npc_name, items_to_buy=[]) {
+
+    custom_log(`Buying from: ${npc_name}`);
+
+    // not if we're in the bank
+    if (character.map.startsWith("bank")) return;
+
+    // npc_name - ponty or goblin
+    // items_to_buy - the list of items to look for
+    let buy_command = {
+        'secondhands': 'sbuy',
+        'lostandfound': 'sbuy'
+    }
+
+    // how many spaces available to buy stuff with
+    let emptySpaces = character.esize - 1;
+
+    // set up handler to receive the emit
+    parent.socket.once(`${npc_name}`, data => {
+        for (let d of data) {
+            // dont buy more stuff if we're full
+            if (!emptySpaces) {
+                custom_log("too full skipping")
+                continue
+            }
+            if (["carrotsword","cdragon"].includes(d.name)) continue;
+            if (d.p) {
+                custom_log(`${d.name} has modifier: ${d.rid}`)
+                parent.socket.emit(buy_command[npc_name], {
+                    "rid": d.rid,
+                    ...(npc_name === "lostandfound" && {f: true})
+                }, 1)
+                emptySpaces -= 1;
+            }
+
+            if (items_to_buy.includes(d.name)) {
+                parent.socket.emit(buy_command[npc_name], {
+                    "rid": d.rid,
+                    ...(npc_name === "lostandfound" && {f: true})
+                }, 1)
+                emptySpaces -= 1;
+            }
+
+            if (DESTROY_13_ENABLED) {
+                let item = G.items[d.name];
+                if (item?.g < DESTROY_13_THRESHOLD && item?.upgrade) {
+                    if (item?.level < 13)  continue;
+                    parent.socket.emit(buy_command[npc_name], {
+                        "rid": d.rid,
+                        ...(npc_name === "lostandfound" && {f: true})
+                    }, 1);
+                }
+            }
+        }
+    });
+
+    parent.socket.emit(`${npc_name}`);
+}
+
+////////// GOBLIN
+
+async function move_to_goblin() {
+	set_message("Move Gobbo");
+	custom_log("Move Gobbo");
+	await smart_move("woffice");
+}
+
+async function move_to_main() {
+	set_message("Move Main");
+	custom_log("Move Main");
+	await smart_move({ x: -3 , y: -3, map: 'main'})
+}
+
+function buy_from_goblin(items_to_buy=PONTY_BUY_LIST) {
+    if (character.map !== "woffice") {
+        custom_log("not in woffice");
+        return;
+    }
+    
+    if (character.s.hopsickness) {
+        custom_log("cannot purchase while sick");
+        return;
+    }
+    
+    items_to_buy.push(...["offeringp"])
+	set_message("Gobbo Check");
+    buy_modifiers_from_npc("lostandfound", items_to_buy)
+}
+
+/// PONTY
+
+function buy_from_ponty(items_to_buy=PONTY_BUY_LIST) {
+    if (!ENABLE_PONTY) return
+    if (character.map !== "main") {
+        custom_log("cannot buy from ponty while not in main map");
+        return;
+    }
+	set_message("Ponty Chk");
+    buy_modifiers_from_npc("secondhands", items_to_buy)
+}
+
+// Manually trigger Ponty buy when it loads
+buy_from_ponty();
+buy_from_goblin();
+
+setInterval(function(){
+	buy_from_ponty();
+},PONTY_TIMEOUT);
+
+if(enableGoblinCheck) {
+	setInterval(async function(){
+		set_message("Gobbo Proc");
+		custom_log("Gobbo Proc");
+		await move_to_goblin();
+		await buy_from_goblin();
+		await move_to_main();
+	},GOBLIN_TIMEOUT);
+}
+
+///////////////////////// COMPOUND //////////////////////
+
+var compound_whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp'];
+var use_better_scrolls = false; //240,000 Gold Scroll = true [only will use for +2 and higher], 6,400 Gold Scroll = false [will only use base scroll no matter what]
+var maxLevel = 3;
+//compound settings
+
+if (enableCompound) {
+	setInterval(async function() {
+		set_message("Compounding");
+		await compound_items();
+	}, COMPOUND_TIMEOUT); 
+}
+
+async function compound_items() {
+  let to_compound = character.items.reduce((collection, item, index) => {
+    if (item && item.level < maxLevel && compound_whitelist.includes(item.name)) {
+      let key = item.name + item.level;
+      !collection.has(key) ? collection.set(key, [item.level, index]) : collection.get(key).push(index);
+    }
+    return collection;
+  }, new Map());
+
+  for (var c of to_compound.values()) {
+    let scroll_name = use_better_scrolls && c[0] > 1 ? 'cscroll1' : 'cscroll0';
+
+    for (let i = 1; i + 2 < c.length; i += 3) {
+      let [scroll, _] = find_item(i => i.name == scroll_name);
+      if (scroll == -1) {
+        parent.buy(scroll_name);
+        return;
+      }
+      parent.socket.emit('compound', {
+        items: [c[i], c[i + 1], c[i + 2]],
+        scroll_num: scroll,
+        offering_num: null,
+        clevel: c[0]
+      });
+    }
+  }
+}
+
+function find_item(filter) {
+  for (let i = 0; i < character.items.length; i++) {
+    let item = character.items[i];
+
+    if (item && filter(item))
+      return [i, character.items[i]];
+  }
+
+  return [-1, null];
+}
+
+/////////////// UPGRADES //////////////////
+var emaxlevel = 7; //Max level it will stop upgrading items at if enabled
+var whitelist = ['wgloves', 'wbreeches', 'cupid',]; 
+
+if(enableUpgrades) {
+	setInterval(async function() {
+		await upgrade(emaxlevel);
+	}, UPGRADE_TIMEOUT);
+}
+
+async function upgrade(level) {
+	set_message("UPGRADING");
+  for (let i = 0; i < character.items.length; i++) {
+    let c = character.items[i];
+    if (c && whitelist.includes(c.name) && c.level < level) {
+      let grades = get_grade(c);
+      let scrollname;
+      if (c.level < grades[0])
+        scrollname = 'scroll0';
+      else if (c.level < grades[1])
+        scrollname = 'scroll1';
+      else
+        scrollname = 'scroll2';
+
+      let [scroll_slot, scroll] = find_item(i => i.name == scrollname);
+      if (!scroll) {
+        parent.buy(scrollname);
+        return;
+      }
+		if (can_use("massproduction")) use_skill("massproduction")
+      parent.socket.emit('upgrade', {
+        item_num: i,
+        scroll_num: scroll_slot,
+        offering_num: null,
+        clevel: c.level
+      });
+      return;
+    }
+  }
+}
+
+function get_grade(item) {
+  return parent.G.items[item.name].grades;
+}
+
+// Returns the item slot and the item given the slot to start from and a filter.
+function find_item(filter) {
+  for (let i = 0; i < character.items.length; i++) {
+    let item = character.items[i];
+
+    if (item && filter(item))
+      return [i, character.items[i]];
+  }
+
+  return [-1, null];
+}
 ```

@@ -804,3 +804,47 @@ function find_item(filter) {
   return [-1, null];
 }
 ```
+
+# ALData Bank API
+
+## Create Key
+```js
+send_mail("earthiverse", "aldata_auth", "put key here")
+```
+
+## Upload/update API
+
+```js
+const UpdateEarthBank = async () => {
+    const url = `https://aldata.earthiverse.ca/bank/${character.owner}/${ALDATA_KEY}`
+
+      let bankData = { ...character.bank };
+    for (let key in bankData)  {
+        let bankSlot = bankData[key];
+        // remove nulls
+        if (Array.isArray(bankSlot)) {
+            bankData[key] = bankSlot.filter(item => item)
+        }
+    }
+    
+    if (!character.stand) {
+        await open_stand()
+    }
+
+    // stringify the data
+    data = JSON.stringify({
+        ...bankData,
+        items47: { ...character.slots }
+    });
+    
+    // create our request
+    settings = {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: data
+    };
+
+    // if response.status == 200, it was successfully updated
+    fetch(url, settings).then(response => console.log(response))
+}
+```

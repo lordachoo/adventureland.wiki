@@ -17,6 +17,8 @@ smart_move({ x: 267 , y: -702, map: 'halloween'})
 
 // Ponty/Mainmap
 smart_move({ x: -3 , y: -3, map: 'main'})
+
+if (character.map == "main") { smart_move("mansion") } else { smart_move("main") } 
 ```
 
 ### Get Items from Bots (Comm)
@@ -24,7 +26,7 @@ smart_move({ x: -3 , y: -3, map: 'main'})
 ```js
 // move all items to Merch
 // Purposely NOT transfering up to slot 41 (Trackatrix slot)
-for (let i = 0; i < 40; i++) { send_item("LordAjew", i, 99); }
+for (let i = 0; i < 40; i++) { send_item("LordAjew", i, 9999); }
 // send gold
 send_gold("LordAjew", 11800000)
 // Move item on bots from first to last

@@ -1126,7 +1126,7 @@ const ALDATA_KEY=escape("ILoveYouEarthiverse0J1ZO@#O");
 
 ```
 
-# Destroying Stuff (1/1mill chance)
+# Destroying Stuff (1/1000000 chance at +13)
 
 ```js
 function destroy(inventoryIndex, itemQuantity=1) {

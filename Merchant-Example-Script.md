@@ -1125,3 +1125,86 @@ const ALDATA_KEY=escape("ILoveYouEarthiverse0J1ZO@#O");
 }
 
 ```
+
+# Destroying Stuff (1/1mill chance)
+
+```js
+function destroy(inventoryIndex, itemQuantity=1) {
+  // take an inventory index and optional quantity and
+  // emit a socket event to destroy the item(s)
+
+  // invalid inventory index
+  // Note: probably not needed if the server does the check anyway
+  // though there may be value in reducing latency overhead by checking
+  // here on the client
+  if (inventoryIndex < 0 || inventoryIndex > 41) return;
+
+  // !NaN => true; valid number required
+  if (!parseInt(itemQuantity)) return;
+
+  // quantity must be between 1 and 9999
+  if (itemQuantity < 1 || itemQuantity > 9999) return;
+
+  // define what we're destroy & how many
+  let destroyPayload = {
+    num: inventoryIndex,
+    q: itemQuantity,
+    statue: true,
+  }
+
+  // emit the destruction of the item
+  parent.socket.emit("destroy", destroyPayload);
+}
+```
+
+```js
+socket.on("destroy", function (data) {
+  var player = players[socket.id];
+  var add = "+nc+inv";
+  data.num = max(0, parseInt(data.num) || 0);
+  if (!player.items[data.num]) {
+    return fail_response("no_item", { num: data.num });
+  }
+  var item = player.items[data.num];
+  var name = player.items[data.num].name;
+  data.q = min(max(parseInt(data.q) || 0, 1), (item && item.q) || 1);
+  if (item.name == "placeholder") {
+    return fail_response("item_placeholder", { num: data.num });
+  }
+  if (item.l) {
+    return fail_response("item_locked", { num: data.num });
+  }
+  if (item.b) {
+    return fail_response("item_blocked", { num: data.num });
+  }
+  if (item.level != 13) {
+    consume(player, data.num, data.q);
+    //player.items[data.num]=player.citems[data.num]=null;
+  }
+  if (data.statue) {
+    if (item.name == "shadowstone") {
+      add = "+u+cid";
+      player.s.invis = { ms: 99999 };
+    }
+    if (G.items[item.name].upgrade && Math.random() < 1.0 / ((gameplay == "hardcore" && 10000) || 1000000)) {            <--- THIS SECTION
+      add = "+u+cid";
+      item.level = 13;
+      player.items[data.num] = item;
+      player.citems[data.num] = cache_item(player.items[data.num]);
+      const announce = !item.silent;
+      if (announce && !player.stealth) {
+        broadcast("server_message", {
+          message: player.name + " received " + item_to_phrase(item),
+          color: colors.server_success,
+          item: cache_item(item),
+          type: "server_usuccess",
+          name: player.name,
+        });
+      }
+    }
+    xy_emit(G.maps.spookytown.ref.poof, "upgrade", { type: "poof", success: 1 });
+  }
+  resend(player, "reopen" + add);
+  success_response("destroyed", { name: name, num: data.num, cevent: "destroy" });
+});
+```

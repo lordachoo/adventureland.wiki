@@ -490,24 +490,205 @@ sellItem("lostearring", 1250000)
 var attack_mode=false
 var ENABLE_LOGS=true
 var ENABLE_PONTY=true
-var PONTY_TIMEOUT=30000
-var enableGoblinCheck=false
-var GOBLIN_TIMEOUT=60000 * 10
+var PONTY_TIMEOUT=60000 * 2
+var enableGoblinCheck=true
+var GOBLIN_TIMEOUT=60000 * 2
 var DESTROY_13_ENABLED=false
 var enableCompound=true
 var COMPOUND_TIMEOUT=6000
 var enableUpgrades=true
 var UPGRADE_TIMEOUT=5000
+var ENABLE_BUY_TOOLS=true
+var IGNORE_ACTION=false
+var autoMineFish=false
+var debug=true
+var updateBankAPI=true
+var sItem = true; 
+//var currentAction="";
+
+/*
+* SELL LIST
+*/
+var sellWhitelist = ['wbreeches',]; //whitelist is for the selling of items
+////////
+
+if(updateBankAPI) {
+	setInterval(async function() {
+	//set_message("Bank API Update");
+	custom_log("Bank API Update");
+	await smart_move("bank");
+	await UpdateEarthBank();	
+	await smart_move({ x: -195 , y: -111, map: 'main'});
+	},500000);
+}
 
 // Whip Merchant Booth Out
-setInterval(function(){
-	set_message("Booth Check");
-    if (character.ctype === "merchant" && is_moving(character) && character.stand) close_stand();
-    if (character.ctype === "merchant" && !is_moving(character) && !character.stand) open_stand();
-},1000);
+	setInterval(async function(){
+		var mainhand = character.slots.mainhand?.name;
+		use_hp_or_mp();
+		set_message("Booth Check");
+		var mainhand = character.slots.mainhand?.name;
+		// If Mainhand is not broom already, or if we're in tunnel, or mining/fishing
+		//if(mainhand != "broom" || character.map != "tunnel" || currentAction != "fishing" || currentAction != "mining") {
+			//custom_log(currentAction);
+		//var broom = locate_item("broom");
+		//equip(broom);
+		//}
+		if (character.ctype === "merchant" && is_moving(character) && character.stand) close_stand();
+		if (character.ctype === "merchant" && !is_moving(character) && !character.stand) open_stand();
+		
+		// Faster mining
+		if(character.map === "tunnel" && mainhand === "pickaxe" && can_use("mining")) {
+		set_message("Fast mining");
+		await do_action("mining");
+		}
+	},1000);
+
+if(autoMineFish) {
+	// Fishing/Mining Check
+	// If you can mine, go mine
+	// If you can fish, go fish
+	// If you've done both, park ass in main for ponty/upgrade/combines
+	setInterval(async function(){
+	var hasRod = locate_item("rod");
+	var hasPick = locate_item("pickaxe");
+	var mainhand = character.slots.mainhand?.name;
+		if(can_use("mining") && hasPick != -1 || mainhand === "pickaxe") {
+			set_message("mining");
+			custom_log("mining");
+			await do_action("mining");
+		}
+		if(can_use("fishing") && !can_use("mining") && hasRod != -1) {
+			set_message("Fishing");
+			custom_log("Fishing");
+			await do_action("fishing");
+		}
+		if(mainhand === "rod" && can_use("fishing") && !can_use("mining")) {
+			set_message("Fishing");
+			custom_log("Fishing");
+			await do_action("fishing");		
+		}
+		if(!can_use("mining") && !can_use("fishing")) {
+			set_message("Fished/Mined");
+			custom_log("Fished/Mined");
+			await smart_move({ x: -3 , y: -3, map: 'main'})
+		}
+		if(!can_use("fishing") && can_use("mining") && hasPick === -1) {
+			set_message("Fished, No Pickaxe");
+			custom_log("Fished, No Pickaxe");
+			await smart_move({ x: -3 , y: -3, map: 'main'})
+		}
+		//if(!can_use("mining") && can_use("fishing") && hasRod === -1) {
+		//	set_message("Mined, No Rod");
+		//	custom_log("Mined, No Rod");
+		//	await smart_move({ x: -3 , y: -3, map: 'main'})
+		//}
+		// Needs to check if you have either tool EQUIPPED OR in inventory
+		if(can_use("mining") && can_use("fishing") && hasRod === -1 && hasPick === -1 && mainhand != "pickaxe" && mainhand != "rod") {
+			set_message("No Tools!");	
+			custom_log("No Tools!");
+			await smart_move({ x: -3 , y: -3, map: 'main'})
+		}
+		set_message("Tool Eq Check");
+		//var mainhand = character.slots.mainhand?.name;
+		if(mainhand === "rod" || mainhand === "pickaxe") {
+			custom_log("Unequiping rod/pickaxe");	
+			unequip("mainhand");
+		}
+	},1000 * 60);
+}
+
+/*
+* DO_ACTION // FISH / MINING
+*/
+function do_action(action) {
+        if (IGNORE_ACTION) return
+
+        // dont do if there's something else going on
+        //if (!action || this.current_action || smart.moving)
+	if (!action || smart.moving)
+            return;
+
+        // don't do anything while it's on cooldown
+        if (is_on_cooldown(action)) {
+            return;
+        }
+
+        // what to equip per skill
+        let item_map = {
+            fishing: "rod",
+            mining: "pickaxe"
+        }
+
+        // where to go
+        let location_map = {
+            fishing: {map: 'main', x: -1368, y: -216},
+            mining: {map: 'tunnel', x: -280, y: -26}
+        }
+        let location = location_map[action]
+
+        set_current_action(action);
+        smart_move(location)
+            .then(
+            (success) => {
+                custom_log("got to destination")
+                // turn on current action
+                set_current_action(action);
+
+                let itemName = item_map[action]
+                let itemIndex = locate_item(itemName)
+                if (!character.slots.mainhand || !(character.slots.mainhand.name == itemName));
+                    equip(itemIndex)
+					custom_log("Equip Item: "+itemIndex);
+
+                doAction(action);
+            },
+            (failure) => {
+                custom_log(`Couldn't go ${action}`);
+            }
+        )
+}
+
+function set_current_action(action) {
+	var currentAction = action;
+	set_message("Set Action"+action);
+}
+
+function clear_current_action(action) {
+	set_message("Clear Action"+action);
+	var currentAction = "none";
+}
+
+const doAction = (action) => {
+	set_message("Action:"+ action);
+	  if(character.mp < 119) {
+		  //close.stand();
+		  use_hp_or_mp();
+	  }
+      if (is_on_cooldown(action)) {
+        clear_current_action(action);
+        unequip("mainhand");
+        if (quantity("broom")) {
+          equip(locate_item("broom"));
+        }
+        return;
+      }
+
+      if (!character.c[action]) {
+        use_skill(action);
+      }
+
+      // item broke
+      if (!character.slots.mainhand) {
+        custom_log("Tool broke: " + itemName);
+        clear_current_action(action);
+      }
+      setTimeout(() => doAction(action), parent.character.c[action]?.ms ?? 1000);
+}
+
+/////////// END do_action / Mining/Fishing
 
 /// BUY LISTS
-
 let PONTY_BUY_LIST = [];
 
 // add weapons and accessories
@@ -523,6 +704,7 @@ PONTY_BUY_LIST.push(...[
     "dartgun", "mshield",
     "t2quiver", "exoarm",
     "lunarmace",
+	//"wshoes", "wcap", "coat1", "shoes1", "helmet1",
 ]);
 
 // add accessories
@@ -532,7 +714,7 @@ PONTY_BUY_LIST.push(...[
     "suckerpunch", "ringofluck", "ringhs", "goldring", "zapper", "trigger",
     "strbelt", "intbelt", "dexbelt", "sbelt", "mbelt",
     "intamulet", "t2intamulet", "t2stramulet", "t2dexamulet",
-    "vorb", //"strring",
+    "vorb", "strring",
     "orbofstr", "orbofdex", "orbofint",
     "resistancering", "armorring",
     "cring", "cearring", "lostearring",
@@ -541,7 +723,8 @@ PONTY_BUY_LIST.push(...[
     "sanguine", "mpxamulet", "mpxbelt", "northstar",
     "talkingskull", "skullamulet", //"stramulet",
 	"intring","dexring","quiver","intamulet",
-	"intearring","dexearring",
+	"intearring","dexearring", "dexamulet",//'ringsj',
+	"strring", "warmscarf1", "frozenkey",
 ]);
 
 // add equipment
@@ -550,7 +733,7 @@ PONTY_BUY_LIST.push(...[
     "cyber", "glitch", "fury",
     //"wcap", "wbreeches", "wshoes", "wattire", "wgloves",
     "fcape", "vcape", "stealthcape",
-    "wingedboots",
+    "wingedboots", "ecape",
 ]);
 
 // add materials to the list
@@ -567,9 +750,24 @@ PONTY_BUY_LIST.push(...[
     "beewings", "spores",
     "btusk", "bfang", "bwing",
     "goldenegg",
-    "cscale", "cshell",
+    "cscale", "cshell", "candy0", "candy1",
+	// EASTER
+	"egg0","egg1", "egg2", "egg3","egg4",
+	"egg5","egg6","egg7","egg8",
 ]);
 
+// Manual init shit
+// has to be after ponty buy list
+// This is the stuff that happens depending on where code is init'd
+if(character.map === "main") {
+	smart_move({ x: -195 , y: -111, map: 'main'});
+	buy_from_ponty();
+}
+if(character.map === "woffice") {
+	buy_from_goblin();
+	smart_move({ x: -195 , y: -111, map: 'main'});
+	
+}
 
 
 function custom_log(message) {
@@ -596,6 +794,7 @@ function buy_modifiers_from_npc(npc_name, items_to_buy=[]) {
 
     // set up handler to receive the emit
     parent.socket.once(`${npc_name}`, data => {
+		//if(npc_name === "lostandfound") set("goblinData", data);
         for (let d of data) {
             // dont buy more stuff if we're full
             if (!emptySpaces) {
@@ -678,10 +877,6 @@ function buy_from_ponty(items_to_buy=PONTY_BUY_LIST) {
     buy_modifiers_from_npc("secondhands", items_to_buy)
 }
 
-// Manually trigger Ponty buy when it loads
-buy_from_ponty();
-buy_from_goblin();
-
 setInterval(function(){
 	buy_from_ponty();
 },PONTY_TIMEOUT);
@@ -698,13 +893,15 @@ if(enableGoblinCheck) {
 
 ///////////////////////// COMPOUND //////////////////////
 
-var compound_whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp'];
+var compound_whitelist = ['wbook0', 'intamulet', 'stramulet', 'dexamulet', 'intearring', 'strearring', 'dexearring', 'hpbelt', 'hpamulet', 'ringsj', 'amuletofm', 'orbofstr', 'orbofint', 'orbofres', 'orbofhp', 'dexring', 'intring', 'strring', 'skullamulet', 'dexbelt','ringsj','strbelt','intbelt',//'vitring',
+						 ];
 var use_better_scrolls = false; //240,000 Gold Scroll = true [only will use for +2 and higher], 6,400 Gold Scroll = false [will only use base scroll no matter what]
 var maxLevel = 3;
 //compound settings
 
 if (enableCompound) {
 	setInterval(async function() {
+		//if(currentAction === "fishing" || currentAction === "mining") return;
 		set_message("Compounding");
 		await compound_items();
 	}, COMPOUND_TIMEOUT); 
@@ -751,10 +948,13 @@ function find_item(filter) {
 
 /////////////// UPGRADES //////////////////
 var emaxlevel = 7; //Max level it will stop upgrading items at if enabled
-var whitelist = ['wgloves', 'wbreeches', 'cupid',]; 
+var whitelist = ['wgloves', 'wbreeches', 'cupid', 'wcap', 'wattire', 'wshoes',
+				'pants1','gloves1', 'coat1','shoes1', 'helmet1', 'glolipop', 'ecape',]; 
 
 if(enableUpgrades) {
 	setInterval(async function() {
+		if (can_use("massproduction")) use_skill("massproduction")
+		//if(currentAction === "fishing" || currentAction === "mining") return;
 		await upgrade(emaxlevel);
 	}, UPGRADE_TIMEOUT);
 }
@@ -775,6 +975,7 @@ async function upgrade(level) {
 
       let [scroll_slot, scroll] = find_item(i => i.name == scrollname);
       if (!scroll) {
+		await smart_move({ x: -195 , y: -111, map: 'main'});
         parent.buy(scrollname);
         return;
       }
@@ -805,21 +1006,94 @@ function find_item(filter) {
 
   return [-1, null];
 }
-```
 
-# ALData Bank API
+/*
+* TOOLS
+*/
 
-## Create Key
-```js
-send_mail("earthiverse", "aldata_auth", "put key here")
-```
+function buy_tool(tool_name) {
+    for (let slot of Object.keys(character.slots)) {
+        if (slot.includes("trade") && !character.slots[slot]) {
+            parent.socket.emit("trade_wishlist",
+                {
+                    q: 1,
+                    slot: slot,
+                    price: 1000000,
+                    level: 0,
+                    name: tool_name
+                }
+            );
+            set_message("Wishlist Setup");
+            return;
+        }
+    }
+}
 
-## Upload/update API
+function check_for_tools() {
+    let hasRod = false;
+    let hasPickaxe = false;
+    let hasRodWish = false;
+    let hasPickaxeWish = false;
+    for (let item of character.items) {
+        if (item?.name == "pickaxe") {
+            hasPickaxe = true;
+        }
 
-```js
+        if (item?.name == "rod") {
+            hasRod = true;
+        }
+    }
+
+    for (let slot of Object.keys(character.slots)) {
+        let item = character.slots[slot];
+        if (item?.name == "pickaxe") {
+            hasPickaxeWish = true;
+        }
+        if (item?.name == "rod") {
+            hasRodWish = true;
+        }
+    }
+    if (!hasRod && !hasRodWish) buy_tool("rod");
+    if (!hasPickaxe && !hasPickaxeWish) buy_tool("pickaxe");
+}
+
+if (ENABLE_BUY_TOOLS) {
+    check_for_tools()
+    setInterval(check_for_tools, 60000);
+}
+
+/*
+* SELL STUFF AUTO
+*/
+
+setInterval(function() {
+
+  //sells items in whitelist
+  if (sItem) {
+    sellItem()
+  }
+
+}, 1000);
+
+function sellItem() {
+  for (let i = 0; i < character.items.length; i++) {
+    let c = character.items[i];
+    if (c) {
+      if (c && sellWhitelist.includes(c.name)) {
+
+        sell(i);
+      }
+    }
+  }
+}
+
+/*
+* BANK API
+*/
+
 const UpdateEarthBank = async () => {
-    const url = `https://aldata.earthiverse.ca/bank/${character.owner}/${ALDATA_KEY}`
-
+const ALDATA_KEY=escape("ILoveYouEarthiverse0J1ZO@#O");
+	const url = `https://aldata.earthiverse.ca/bank/${character.owner}/${ALDATA_KEY}`
       let bankData = { ...character.bank };
     for (let key in bankData)  {
         let bankSlot = bankData[key];
@@ -849,4 +1123,5 @@ const UpdateEarthBank = async () => {
     // if response.status == 200, it was successfully updated
     fetch(url, settings).then(response => console.log(response))
 }
+
 ```

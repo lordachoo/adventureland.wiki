@@ -1207,4 +1207,7 @@ socket.on("destroy", function (data) {
   resend(player, "reopen" + add);
   success_response("destroyed", { name: name, num: data.num, cevent: "destroy" });
 });
+
+var destroyItemID = locate_item("wbreeches");
+destroy(destroyItemID)
 ```

@@ -1132,7 +1132,7 @@ function sellItem() {
 */
 
 const UpdateEarthBank = async () => {
-const ALDATA_KEY=escape("ILoveYouEarthiverse0J1ZO@#O");
+const ALDATA_KEY=escape("YOURKEY");
 	const url = `https://aldata.earthiverse.ca/bank/${character.owner}/${ALDATA_KEY}`
       let bankData = { ...character.bank };
     for (let key in bankData)  {

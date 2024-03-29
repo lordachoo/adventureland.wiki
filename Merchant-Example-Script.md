@@ -31,6 +31,9 @@ for (let i = 0; i < 40; i++) { send_item("LordAjew", i, 9999); }
 send_gold("LordAjew", 11800000)
 // Move item on bots from first to last
 swap(0,41)
+
+var potion = locate_item("mpot0");
+send_item("LordAsneeze", potion, 9999)
 ```
 
 ### Merchant booth auto open/close

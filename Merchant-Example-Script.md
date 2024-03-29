@@ -9,6 +9,43 @@
 
 ## Code
 
+### Interactive Merchant Mode
+
+```js
+if (character.map == "main") { smart_move("mansion") } else { smart_move("main") } 
+
+function destroy(inventoryIndex, itemQuantity=1) {
+  // take an inventory index and optional quantity and
+  // emit a socket event to destroy the item(s)
+
+  // invalid inventory index
+  // Note: probably not needed if the server does the check anyway
+  // though there may be value in reducing latency overhead by checking
+  // here on the client
+  if (inventoryIndex < 0 || inventoryIndex > 41) return;
+
+  // !NaN => true; valid number required
+  if (!parseInt(itemQuantity)) return;
+
+  // quantity must be between 1 and 9999
+  if (itemQuantity < 1 || itemQuantity > 9999) return;
+
+  // define what we're destroy & how many
+  let destroyPayload = {
+    num: inventoryIndex,
+    q: itemQuantity,
+    statue: true,
+  }
+
+  // emit the destruction of the item
+  parent.socket.emit("destroy", destroyPayload);
+}
+//var destroyItemID = locate_item("wbreeches");
+//destroy(destroyItemID)
+//var potion = locate_item("mpot0");
+//send_item("LordAsneeze", potion, 9999)
+```
+
 ### Go To "X" Camp
 
 ```js
